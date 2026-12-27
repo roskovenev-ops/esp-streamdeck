@@ -41,7 +41,7 @@ Button buttons[COLS * ROWS] = {
     {"Browser", TFT_PURPLE},
     {"Copy", TFT_NAVY},
     {"Paste", TFT_MAROON}
-}
+};
 
 TFT_eSPI tft = TFT_eSPI();
 SPIClass touchSPI(VSPI);
