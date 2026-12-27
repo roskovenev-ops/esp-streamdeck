@@ -1,6 +1,6 @@
 #define USER_SETUP_INFO "TouchDeck"
 
-#define ILI9341_DRIVER.         //try changing this to ILI9341_2_DRIVER if you have a 2.8" display
+#define ILI9341_DRIVER         //try changing this to ILI9341_2_DRIVER if you have a 2.8" display
 
 #define TFT_MISO 12
 #define TFT_MOSI 13

@@ -50,13 +50,20 @@ A small Stream Deck-style controller for Windows. Tap a button on the touchscree
 The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC script is required.
  
 ## Setup
- 
+
+### ESP32
 1. Wire the screen as shown above.
-2. Open the project in Arduino IDE
-3. Select board type and COM port
-4. Check if you have all the libraries installed and upload the code (if it doesn’t want to upload press and hold the BOOT button on the ESP32 while it uploads)
- 
+2. Install the **TFT_eSPI** and **XPT2046_Touchscreen** libraries.
+3. Copy `firmware/User_Setup.h` into the TFT_eSPI library folder.
+4. Upload `firmware/TouchDeck/TouchDeck.ino` (hold BOOT if it fails).
+
+### Windows PC
+1. Install Python 3 and tick **Add Python to PATH**.
+2. Close the Arduino Serial Monitor.
+3. In the `pc` folder, run `pip install -r requirements.txt`.
+4. Run `python app.py`.
+
 ## AI use
- 
-I used Claude to plan the project, explain the logic and draft this README.
+
+I used Claude to plan the project, explain the logic, draft this README, write the Phyton, and fix and extend the firmware. I based the web page on an example layout from Claude.
  
