@@ -63,4 +63,73 @@ void drawButton ( int i, bool pressed){
 
     tft.fillRect(x, y, BTN_W, BTN_H, 10, fill);
     tft.drawRect(x, y, BTN_W, BTN_H, 10, TFT_WHITE); 
+
+    tft.fillRoundRect(x, y, BTN_W, BTN_H, 10, fill);
+    tft.drawRoundRect(x, y, BTN_W, BTN_H, 10, TFT_WHITE);
+    tft.setTextColor(TFT_WHITE, fill);
+    tft.setTextDatum(MC_DATUM);    //center text
+    tft.drawString(buttons[i].label, x + BTN_W / 2 , y + BTN_H /2 , 2);
+}
+//returns true if touched and gives the possiotion in pixels
+bool readTouch( int &x, int &y){
+    if(!touch.touched()){
+        return false;
+    }
+    TS_Point p = touch.getPoint();
+    if (SHOW_RAW){
+        Serial.print("RAW x=%d y=%d\n", p.x, p.y);
+    }
+    x = constrain( map(p.x, RAW_X_MIN, RAW_X_MAX, 0 ,SCREEN_W - 1), 0 , SCREEN_W - 1);
+    y = constrain (map(p.y, RAW_Y_MIN, RAW_Y_MAX, 0 ,SCREEN_H -1 ), 0 , SCREEN_H - 1);
+    return true;
+}
+
+//Which button is at this point? -1 menas none
+int findButton (int tx, int ty){
+    for ( int i=0 , i < COLS * ROWS; i++){
+        int x, y ;
+        buttonPosition(i, x, y);
+        if( tx >=x && tx < x + BTN_W && ty >= y && ty < y + BTN_H){
+            return i;
+        }
+    }
+    return -1;
+}
+void setup(){
+    Serial.begin(115200);
+
+    touchSPI.begin(T_CLK , T_DO , T_DIN , T_CS);
+    touch.begin();
+    touch.setRotation(1); //landscape
+
+    tft.init();
+    tft.setRotation(1); //landscape
+    tft.fillScreen(TFT_BLACK);
+
+    for(int i=0 ; i < COLS * ROWS; i++){
+        drawButton(i, false);
+    }
+}
+void loop(){
+    int x, y;
+
+    if(readTouch(x, y)){
+        lastTouchTime = millis();
+
+        if(!isHeld){
+            isHeld = true;
+            activeButton = findButton(x, y);
+            if (activeButton >= 0){
+                drawButton(activeButton, true);
+                Serial.print("B");
+                Serial.println(activeButton + 1); // B1 to B6
+            }
+        }
+    } else if ( isHeld && millis() - lastTouchMs > 80){
+        //finger has been off long enough
+        if(activeButton >= 0) drawButton(activeButton, false);
+        isHeld = false;
+        activeButton = -1;
+    }
+    delay(10);
 }
