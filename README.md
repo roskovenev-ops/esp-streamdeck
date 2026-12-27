@@ -32,7 +32,7 @@ The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is req
 | ESP32 dev board (30-pin, USB-C) | 1 | [Amazon (3-pack)](https://amazon.com/Development-30PIN-NodeMCU-ESP32-WROOM-32-CP-2102/dp/B0DNYR973V) |
 | 2.4" 240x320 SPI TFT touchscreen (ILI9341) | 1 | [Amazon (HiLetgo)](https://www.amazon.com/HiLetgo-Display-ILI9341-Touch-240x320/dp/B07WNLNRDN) |
 | Small breadboard (400 points) | 2 | [Amazon (3 boards with wires)](https://www.amazon.com/ELEGOO-400-Point-Breadboard-Prototyping-Electronics/dp/B0H7RX1LC9) |
-| Female-to-male jumper wires | 14 | [Amazon (wire kit, not needed with the pack above)](https://www.amazon.com/Elegoo-EL-CP-004-Multicolored-Breadboard-arduino/dp/B01EV70C78) |
+| Female-to-male jumper wires | 14 | [Amazon (wire kit)](https://www.amazon.com/BOJACK-Solderless-Flexible-Breadboard-Connecting/dp/B08YRGVYPV/ref=sxin_16_pa_sp_search_thematic_sspa?content-id=amzn1.sym.22e020d1-8712-45a1-afb6-7eff39d2414d%3Aamzn1.sym.22e020d1-8712-45a1-afb6-7eff39d2414d&crid=26E5LFJGT9Z3M&cv_ct_cx=breadboard%2Bcables&keywords=breadboard%2Bcables&pd_rd_i=B08YRGVYPV&pd_rd_r=0e1f35aa-5c38-472b-8348-8f0807a8fa03&pd_rd_w=APYyj&pd_rd_wg=AVfVu&pf_rd_p=22e020d1-8712-45a1-afb6-7eff39d2414d&pf_rd_r=RP952ZHG04GC97YHB0WB&qid=1798402919&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D&sprefix=breadboard%2Bcable%2Caps%2C252&sr=1-3-6024b2a3-78e4-4fed-8fed-e1613be3bcce-spons&aref=FO2YQQl4yg&sp_csd=d2lkZ2V0TmFtZT1zcF9zZWFyY2hfdGhlbWF0aWM&th=1) |
 | USB data cable | 1 | Any cable that carries data |
 | 3D printed case | 1 | Printed yourself |
 
