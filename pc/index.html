@@ -7,49 +7,56 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="edit-layout">
-        <h2>Edit Buttons</h2>
+    <header>
+        <h1>Touch Deck</h1>
         <p id="status">Connecting...</p>
-        <select id="button-select">
-            <option value="button1">Button 1</option>
-            <option value="button2">Button 2</option>
-            <option value="button3">Button 3</option>
-            <option value="button4">Button 4</option>
-            <option value="button5">Button 5</option>
-            <option value="button6">Button 6</option>
-        </select>
-        <label for="name">Name</label>
-        <input maxlength="11" type="text" id="name" name="name">
-        <label for="action">Action</label>
-        <select id="action" name="action">
-            <option value="mute">Mute</option>
-            <option value="play">Play</option>
-            <option value="next">Next</option>
-            <option value="browser">Browser</option>
-            <option value="copy">Copy</option>
-            <option value="paste">Paste</option>
-            <option value="custom">Custom</option>
-        </select>
-        <div id="custom-link-field" hidden>
-            <label for="custom-link">Link</label>
-            <input type="url" id="custom-link" name="custom-link" placeholder="https://example.com">
-        </div>
-    </div>
-    <div id="boxes">
-        <div id="button-1">Button 1</div>
-        <div id="button-2">Button 2</div>
-        <div id="button-3">Button 3</div>
-        <div id="button-4">Button 4</div>
-        <div id="button-5">Button 5</div>
-        <div id="button-6">Button 6</div>
-    </div>
-    <script>
-        const actionSelect = document.getElementById("action");
-        const customLinkField = document.getElementById("custom-link-field");
+    </header>
 
-        actionSelect.addEventListener("change", () => {
-            customLinkField.hidden = actionSelect.value !== "custom";
-        });
-    </script>
+    <main>
+        <div id="boxes">
+            <button type="button" id="button-1">Button 1</button>
+            <button type="button" id="button-2">Button 2</button>
+            <button type="button" id="button-3">Button 3</button>
+            <button type="button" id="button-4">Button 4</button>
+            <button type="button" id="button-5">Button 5</button>
+            <button type="button" id="button-6">Button 6</button>
+        </div>
+
+        <section id="edit-layout">
+            <label for="button-select">Editing</label>
+            <select id="button-select">
+                <option value="button1">Button 1</option>
+                <option value="button2">Button 2</option>
+                <option value="button3">Button 3</option>
+                <option value="button4">Button 4</option>
+                <option value="button5">Button 5</option>
+                <option value="button6">Button 6</option>
+            </select>
+
+            <label for="name">Name on the screen</label>
+            <input type="text" id="name" maxlength="11">
+
+            <label for="action">What it does</label>
+            <select id="action">
+                <option value="mute">Mute sound</option>
+                <option value="play">Play or pause</option>
+                <option value="next">Next track</option>
+                <option value="browser">Open browser</option>
+                <option value="copy">Copy</option>
+                <option value="paste">Paste</option>
+                <option value="custom">Open a link</option>
+            </select>
+
+            <div id="custom-link-field" hidden>
+                <label for="custom-link">Link</label>
+                <input type="url" id="custom-link" placeholder="https://example.com">
+            </div>
+
+            <button type="button" id="save">Save button</button>
+            <p id="message" role="status"></p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
 </body>
 </html>

@@ -1,29 +1,98 @@
 # ESP32 Touch Deck
- 
+
 A small Stream Deck-style controller for Windows. Tap a button on the touchscreen and the PC runs a shortcut or opens an app.
- 
+
 **Status:** in progress
- 
+
+**Contents:** [Features](#planned-features) · [Parts](#parts) · [Wiring](#wiring) · [Setup](#setup) · [Using the deck](#using-the-deck) · [Troubleshooting](#troubleshooting)
+
+---
+
 ## Planned features
- 
+
 - [ ] 6 touch buttons on a 2.4" screen
 - [ ] Sends button presses to the PC over USB
 - [ ] Button actions editable without reflashing
 - [ ] 3D printed case
- 
+
+## How it works
+
+1. The ESP32 draws the buttons on the screen.
+2. When you tap one, it sends a short message such as `B1` over USB serial.
+3. A Python program on the PC reads the message and runs the matching action.
+
+The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is required.
+
+---
+
 ## Parts
- 
-| Part | Qty |
-|---|---|
-| ESP32 dev board (30-pin) | 1 |
-| 2.4" 240x320 SPI TFT touchscreen | 1 |
-| Small breadboard | 2 |
-| Jumper wires | about 14 |
-| USB data cable | 1 |
-| 3D printed case | 1 |
- 
+
+| Part | Qty | Buy |
+|---|---|---|
+| ESP32 dev board (30-pin, USB-C) | 1 | [Amazon (3-pack)](https://amazon.com/Development-30PIN-NodeMCU-ESP32-WROOM-32-CP-2102/dp/B0DNYR973V) |
+| 2.4" 240x320 SPI TFT touchscreen (ILI9341) | 1 | [Amazon (HiLetgo)](https://www.amazon.com/HiLetgo-Display-ILI9341-Touch-240x320/dp/B07WNLNRDN) |
+| Small breadboard (400 points) | 2 | [Amazon (3 boards with wires)](https://www.amazon.com/ELEGOO-400-Point-Breadboard-Prototyping-Electronics/dp/B0H7RX1LC9) |
+| Female-to-male jumper wires | 14 | [Amazon (wire kit, not needed with the pack above)](https://www.amazon.com/Elegoo-EL-CP-004-Multicolored-Breadboard-arduino/dp/B01EV70C78) |
+| USB data cable | 1 | Any cable that carries data |
+| 3D printed case | 1 | Printed yourself |
+
 ## Wiring
- 
+
+> Unplug the USB cable before wiring.
+
+```mermaid
+flowchart LR
+  subgraph SCREEN[Touchscreen]
+    s0["VCC"]
+    s1["GND"]
+    s2["CS"]
+    s3["RESET"]
+    s4["D/C"]
+    s5["SDI (MOSI)"]
+    s6["SCK"]
+    s7["LED"]
+    s8["SDO (MISO)"]
+    s9["T_CLK"]
+    s10["T_CS"]
+    s11["T_DIN"]
+    s12["T_DO"]
+    s13["T_IRQ"]
+  end
+  subgraph ESP[ESP32]
+    e0["3V3"]
+    e1["GND"]
+    e2["GPIO 15"]
+    e3["EN"]
+    e4["GPIO 2"]
+    e5["GPIO 13"]
+    e6["GPIO 14"]
+    e7["GPIO 21"]
+    e8["GPIO 12"]
+    e9["GPIO 25"]
+    e10["GPIO 33"]
+    e11["GPIO 32"]
+    e12["GPIO 39 (VN)"]
+    e13["GPIO 36 (VP)"]
+  end
+  s0 --- e0
+  s1 --- e1
+  s2 --- e2
+  s3 --- e3
+  s4 --- e4
+  s5 --- e5
+  s6 --- e6
+  s7 --- e7
+  s8 --- e8
+  s9 --- e9
+  s10 --- e10
+  s11 --- e11
+  s12 --- e12
+  s13 --- e13
+```
+
+<details>
+<summary>Wiring as a table</summary>
+
 | Screen pin | ESP32 pin |
 |---|---|
 | VCC | 3V3 |
@@ -38,32 +107,84 @@ A small Stream Deck-style controller for Windows. Tap a button on the touchscree
 | T_CLK | GPIO 25 |
 | T_CS | GPIO 33 |
 | T_DIN | GPIO 32 |
-| T_DO / T_OUT | GPIO 39 (VN) |
+| T_DO | GPIO 39 (VN) |
 | T_IRQ | GPIO 36 (VP) |
- 
-## How it works
- 
-1. The ESP32 draws the buttons on the screen.
-2. When you tap one, it sends a short message such as `B1` over USB serial.
-3. A Python script on the PC reads the message and runs the matching action.
- 
-The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC script is required.
- 
+
+</details>
+
+---
+
 ## Setup
 
-### ESP32
-1. Wire the screen as shown above.
-2. Install the **TFT_eSPI** and **XPT2046_Touchscreen** libraries.
-3. Copy `firmware/User_Setup.h` into the TFT_eSPI library folder.
-4. Upload `firmware/TouchDeck/TouchDeck.ino` (hold BOOT if it fails).
+### 1. Get the files
 
-### Windows PC
-1. Install Python 3 and tick **Add Python to PATH**.
+Download this repository (**Code** → **Download ZIP**) and unzip it. The folders look like this:
+
+```
+firmware/
+  User_Setup.h
+  TouchDeck/TouchDeck.ino
+pc/
+  app.py
+  requirements.txt
+  web/  (index.html, style.css, app.js)
+```
+
+### 2. Build the circuit
+
+1. Place the two breadboards side by side and push the ESP32 in so its two pin rows sit on different boards.
+2. Connect the screen with female-to-male wires: the female end on the screen, the male end in the breadboard row of the matching ESP32 pin.
+3. Check every wire against the diagram.
+
+### 3. Program the ESP32
+
+1. Install [Arduino IDE](https://www.arduino.cc/en/software).
+2. In **Boards Manager**, install **esp32** by Espressif Systems.
+3. In **Library Manager**, install **TFT_eSPI** and **XPT2046_Touchscreen**.
+4. Copy `firmware/User_Setup.h` into `Documents/Arduino/libraries/TFT_eSPI/`, replacing the file there.
+5. Open `firmware/TouchDeck/TouchDeck.ino`.
+6. Choose the board **ESP32 Dev Module** and your COM port.
+7. Click **Upload**. If it can't connect, hold **BOOT** while it uploads.
+
+You should see six buttons on the screen.
+
+### 4. Set up the Windows PC
+
+1. Install [Python 3](https://www.python.org/downloads/) and tick **Add Python to PATH**.
 2. Close the Arduino Serial Monitor.
-3. In the `pc` folder, run `pip install -r requirements.txt`.
-4. Run `python app.py`.
+3. Open the `pc` folder, type `cmd` in the address bar and press Enter.
+4. Install the packages and start the program:
+
+```
+py -m pip install -r requirements.txt
+py app.py
+```
+
+The settings page opens at http://127.0.0.1:5000.
+
+---
+
+## Using the deck
+
+1. Check that the page says **Connected**.
+2. Click a colored box to choose a button.
+3. Enter a name (up to 11 characters) and pick an action.
+4. For **Custom**, paste a link starting with `https://`.
+5. Press **Save**, then tap the button on the screen.
+
+Keep the command window open while you use the deck.
+
+## Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| White or blank screen | Check the wiring and that you copied `User_Setup.h` |
+| Taps hit the wrong button | Set `SHOW_RAW` to `true` in the sketch and adjust the calibration numbers |
+| Page says **Not connected** | Close the Serial Monitor, try another cable, or set `PORT` in `app.py` |
+| Upload fails or board won't start | Hold **BOOT**, or unplug the GPIO 12 wire while uploading |
+
+---
 
 ## AI use
 
-I used Claude to plan the project, explain the logic, draft this README, write the Phyton, and fix and extend the firmware. I based the web page on an example layout from Claude.
- 
+I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, debug the Pythone script and web script, and write and fix firmware code. I based the web page on an example layout from Claude.
