@@ -1,6 +1,18 @@
 #include <SPI.h>
-#include <TFT_eSPI.h>      // screen AND touch (pins are set in User_Setup.h)
-#include <Preferences.h>   // remembers the touch calibration
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>      // screen
+#include <XPT2046_Touchscreen.h>   // touch
+#include <Preferences.h>           // remembers the touch calibration
+
+// ---------- Pins (change them here) ----------
+#define TFT_CS    17
+#define TFT_DC    16
+#define TFT_RST    5
+#define TFT_LED   32
+#define TOUCH_CS  21
+#define PIN_SCK   18    // shared by screen and touch
+#define PIN_MISO  19    // shared
+#define PIN_MOSI  23    // shared
 
 // ---------- Screen size (in landscape) ----------
 const int SCREEN_W  = 320;
@@ -22,15 +34,18 @@ const int BTN_W = (SCREEN_W - GAP * (COLS + 1)) / COLS;
 const int BTN_H = (SCREEN_H - GAP * (ROWS + 1)) / ROWS;
 
 Button buttons[COLS * ROWS] = {
-    {"Mute", TFT_RED},
-    {"Play", TFT_DARKGREEN},
-    {"Next", TFT_BLUE},
-    {"Browser", TFT_PURPLE},
-    {"Copy", TFT_NAVY},
-    {"Paste", TFT_MAROON}
+    {"Mute", ILI9341_RED},
+    {"Play", ILI9341_DARKGREEN},
+    {"Next", ILI9341_BLUE},
+    {"Browser", ILI9341_PURPLE},
+    {"Copy", ILI9341_NAVY},
+    {"Paste", ILI9341_MAROON}
 };
 
-TFT_eSPI tft = TFT_eSPI();
+Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
+XPT2046_Touchscreen touch(TOUCH_CS);
+
+int16_t cal[4];    // raw touch values at the two calibration points
 
 bool isHeld = false; //is a finger on the screen?
 int activeButton = -1; //which button is being pressed?
@@ -44,14 +59,18 @@ void buttonPosition ( int i, int &x, int &y){
 void drawButton ( int i, bool pressed){
     int x, y;
     buttonPosition(i , x, y);
-    uint16_t fill = pressed ? TFT_DARKGREY : buttons[i].color;
+    uint16_t fill = pressed ? ILI9341_DARKGREY : buttons[i].color;
 
     tft.fillRoundRect(x, y, BTN_W, BTN_H, 10, fill);
-    tft.drawRoundRect(x, y, BTN_W, BTN_H, 10, TFT_WHITE);
-    tft.setTextColor(TFT_WHITE, fill);
-    tft.setTextDatum(MC_DATUM);    //center text
-    tft.drawString(buttons[i].label, x + BTN_W / 2 , y + BTN_H /2 , 2);
+    tft.drawRoundRect(x, y, BTN_W, BTN_H, 10, ILI9341_WHITE);
+    int len = strlen(buttons[i].label);
+    int size = len <= 7 ? 2 : 1;   // smaller text for long names
+    tft.setTextColor(ILI9341_WHITE);
+    tft.setTextSize(size);
+    tft.setCursor(x + (BTN_W - len * 6 * size) / 2, y + (BTN_H - 8 * size) / 2);
+    tft.print(buttons[i].label);
 }
+
 char incoming[32];        // text arriving from the PC
 int incomingLen = 0;
 
@@ -76,33 +95,54 @@ void readFromPC(){
         }
     }
 }
-//returns true if touched, and gives the position in pixels
-bool readTouch(int &x, int &y){
-    uint16_t tx, ty;
-    if (!tft.getTouch(&tx, &ty)) return false;
-    x = tx;
-    y = ty;
-    return true;
+// waits for one tap and returns the raw touch values
+TS_Point waitForTap(){
+    while (touch.touched()) delay(10);
+    while (!touch.touched()) delay(10);
+    delay(50);
+    TS_Point p = touch.getPoint();
+    while (touch.touched()) delay(10);
+    delay(200);
+    return p;
 }
 
-// loads the saved calibration, or asks you to tap the corners once
+void drawTarget(int x, int y){
+    tft.fillScreen(ILI9341_BLACK);
+    tft.fillCircle(x, y, 6, ILI9341_WHITE);
+    tft.setTextColor(ILI9341_WHITE);
+    tft.setTextSize(2);
+    tft.setCursor(100, 112);
+    tft.print("Tap the dot");
+}
+
+// loads the saved calibration, or asks for two taps once
 void setupTouch(){
-    uint16_t cal[5];
     Preferences prefs;
     prefs.begin("touchdeck", false);
 
-    if (!RECALIBRATE && prefs.getBytesLength("cal") == sizeof(cal)){
-        prefs.getBytes("cal", cal, sizeof(cal));
+    if (!RECALIBRATE && prefs.getBytesLength("tapcal") == sizeof(cal)){
+        prefs.getBytes("tapcal", cal, sizeof(cal));
     } else {
-        tft.fillScreen(TFT_BLACK);
-        tft.setTextColor(TFT_WHITE, TFT_BLACK);
-        tft.setTextDatum(MC_DATUM);
-        tft.drawString("Tap each corner arrow", SCREEN_W / 2, SCREEN_H / 2, 2);
-        tft.calibrateTouch(cal, TFT_WHITE, TFT_BLACK, 15);
-        prefs.putBytes("cal", cal, sizeof(cal));
+        do {
+            drawTarget(20, 20);
+            TS_Point a = waitForTap();
+            drawTarget(SCREEN_W - 20, SCREEN_H - 20);
+            TS_Point b = waitForTap();
+            cal[0] = a.x; cal[1] = a.y; cal[2] = b.x; cal[3] = b.y;
+        } while (abs(cal[2] - cal[0]) < 1000 || abs(cal[3] - cal[1]) < 1000);  // bad taps: try again
+        prefs.putBytes("tapcal", cal, sizeof(cal));
+        tft.fillScreen(ILI9341_BLACK);
     }
     prefs.end();
-    tft.setTouch(cal);
+}
+
+//returns true if touched, and gives the position in pixels
+bool readTouch(int &x, int &y){
+    if (!touch.touched()) return false;
+    TS_Point p = touch.getPoint();
+    x = constrain(map(p.x, cal[0], cal[2], 20, SCREEN_W - 20), 0, SCREEN_W - 1);
+    y = constrain(map(p.y, cal[1], cal[3], 20, SCREEN_H - 20), 0, SCREEN_H - 1);
+    return true;
 }
 
 //Which button is at this point? -1 menas none
@@ -120,10 +160,18 @@ void setup(){
     Serial.begin(115200);
 
 
-    tft.init();
-    tft.setRotation(1); //landscape
+    pinMode(TFT_LED, OUTPUT);
+    digitalWrite(TFT_LED, HIGH);   // backlight on
+    pinMode(TOUCH_CS, OUTPUT);
+    digitalWrite(TOUCH_CS, HIGH);  // keep touch quiet while the screen starts
+
+    SPI.begin(PIN_SCK, PIN_MISO, PIN_MOSI);
+    tft.begin(10000000);           // 10 MHz is safe on breadboards
+    tft.setRotation(1);            // landscape
+    touch.begin(SPI);
+    touch.setRotation(1);
+    tft.fillScreen(ILI9341_BLACK);
     setupTouch();
-    tft.fillScreen(TFT_BLACK);
 
     for(int i=0 ; i < COLS * ROWS; i++){
         drawButton(i, false);

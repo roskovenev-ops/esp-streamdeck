@@ -119,7 +119,6 @@ Download this repository (**Code** → **Download ZIP**) and unzip it. The folde
 
 ```
 firmware/
-  User_Setup.h
   TouchDeck/TouchDeck.ino
 pc/
   app.py
@@ -138,13 +137,12 @@ pc/
 
 1. Install [Arduino IDE](https://www.arduino.cc/en/software).
 2. In **Boards Manager**, install **esp32** by Espressif Systems.
-3. In **Library Manager**, install **TFT_eSPI**.
-4. Copy `firmware/User_Setup.h` into `Documents/Arduino/libraries/TFT_eSPI/`, replacing the file there.
-5. Open `firmware/TouchDeck/TouchDeck.ino`.
-6. Choose the board **ESP32 Dev Module** and your COM port.
-7. Click **Upload**. If it can't connect, hold **BOOT** while it uploads.
+3. In **Library Manager**, install **Adafruit ILI9341** (choose **Install All**) and **XPT2046_Touchscreen**.
+4. Open `firmware/TouchDeck/TouchDeck.ino`. The pins are at the top of the file.
+5. Choose the board **ESP32 Dev Module** and your COM port.
+6. Click **Upload**. If it can't connect, hold **BOOT** while it uploads.
 
-The first time, tap each corner arrow to calibrate the touch. Then you should see six buttons.
+The first time, tap the two dots to calibrate the touch. Then you should see six buttons.
 
 ### 4. Set up the Windows PC
 
@@ -176,8 +174,8 @@ Keep the command window open while you use the deck.
 
 | Problem | Try this |
 |---|---|
-| White or blank screen | Check the wiring and that you copied `User_Setup.h` |
-| Taps hit the wrong button | Set `RECALIBRATE` to `true`, upload, tap the corners, then set it back |
+| White or blank screen | Check the wiring and the pin numbers at the top of the sketch |
+| Taps hit the wrong button | Set `RECALIBRATE` to `true`, upload, tap the two dots, then set it back |
 | Page says **Not connected** | Close the Serial Monitor, try another cable, or set `PORT` in `app.py` |
 | Upload fails or board won't start | Hold **BOOT** while uploading |
 
@@ -185,4 +183,4 @@ Keep the command window open while you use the deck.
 
 ## AI use
 
-I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, write a part of the the Python program and web script and debug them, and write and fix firmware code.
+I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, write part of the Python program and web script and help debug, write and fix firmware code.
