@@ -152,7 +152,7 @@ The first time, tap the two dots to calibrate the touch. Then you should see six
 4. Install the packages and start the program:
 
 ```
-py -m pip install -r requirements.txt
+py -m pip install flask pyserial pynput
 py app.py
 ```
 
