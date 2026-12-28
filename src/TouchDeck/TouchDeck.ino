@@ -1,26 +1,13 @@
 #include <SPI.h>
-#include <TFT_eSPI.h>              //screen (pins are set in User_Setup.h)
-#include <XPT2046_Touchscreen.h>   //touch
-
-// ---------- Touch pins ----------
-#define T_IRQ   36
-#define T_DIN   32
-#define T_DO    39
-#define T_CLK   25
-#define T_CS    33
+#include <TFT_eSPI.h>      // screen AND touch (pins are set in User_Setup.h)
+#include <Preferences.h>   // remembers the touch calibration
 
 // ---------- Screen size (in landscape) ----------
 const int SCREEN_W  = 320;
 const int SCREEN_H = 240;
 
-// ---------- Touchscreen calibration ----------
-//Set SHOW-RAW to true , tap the corners, and copy
-//the smallest Serial Monitor into these four.
-const bool SHOW_RAW = false;
-const int RAW_X_MIN = 200;
-const int RAW_X_MAX = 3700;
-const int RAW_Y_MIN = 240;
-const int RAW_Y_MAX = 3800;
+// Set to true and upload to calibrate the touch again
+const bool RECALIBRATE = false;
 
 // ---------- Buttons ----------
 struct Button {
@@ -44,8 +31,6 @@ Button buttons[COLS * ROWS] = {
 };
 
 TFT_eSPI tft = TFT_eSPI();
-SPIClass touchSPI(VSPI);
-XPT2046_Touchscreen touch(T_CS, T_IRQ);
 
 bool isHeld = false; //is a finger on the screen?
 int activeButton = -1; //which button is being pressed?
@@ -91,18 +76,33 @@ void readFromPC(){
         }
     }
 }
-//returns true if touched and gives the possiotion in pixels
-bool readTouch( int &x, int &y){
-    if(!touch.touched()){
-        return false;
-    }
-    TS_Point p = touch.getPoint();
-    if (SHOW_RAW){
-        Serial.printf("RAW x=%d y=%d\n", p.x, p.y);
-    }
-    x = constrain( map(p.x, RAW_X_MIN, RAW_X_MAX, 0 ,SCREEN_W - 1), 0 , SCREEN_W - 1);
-    y = constrain (map(p.y, RAW_Y_MIN, RAW_Y_MAX, 0 ,SCREEN_H -1 ), 0 , SCREEN_H - 1);
+//returns true if touched, and gives the position in pixels
+bool readTouch(int &x, int &y){
+    uint16_t tx, ty;
+    if (!tft.getTouch(&tx, &ty)) return false;
+    x = tx;
+    y = ty;
     return true;
+}
+
+// loads the saved calibration, or asks you to tap the corners once
+void setupTouch(){
+    uint16_t cal[5];
+    Preferences prefs;
+    prefs.begin("touchdeck", false);
+
+    if (!RECALIBRATE && prefs.getBytesLength("cal") == sizeof(cal)){
+        prefs.getBytes("cal", cal, sizeof(cal));
+    } else {
+        tft.fillScreen(TFT_BLACK);
+        tft.setTextColor(TFT_WHITE, TFT_BLACK);
+        tft.setTextDatum(MC_DATUM);
+        tft.drawString("Tap each corner arrow", SCREEN_W / 2, SCREEN_H / 2, 2);
+        tft.calibrateTouch(cal, TFT_WHITE, TFT_BLACK, 15);
+        prefs.putBytes("cal", cal, sizeof(cal));
+    }
+    prefs.end();
+    tft.setTouch(cal);
 }
 
 //Which button is at this point? -1 menas none
@@ -119,12 +119,10 @@ int findButton (int tx, int ty){
 void setup(){
     Serial.begin(115200);
 
-    touchSPI.begin(T_CLK , T_DO , T_DIN , T_CS);
-    touch.begin(touchSPI);
-    touch.setRotation(1); //landscape
 
     tft.init();
     tft.setRotation(1); //landscape
+    setupTouch();
     tft.fillScreen(TFT_BLACK);
 
     for(int i=0 ; i < COLS * ROWS; i++){

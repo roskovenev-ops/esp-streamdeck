@@ -31,8 +31,8 @@ The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is req
 |---|---|---|
 | ESP32 dev board (30-pin, USB-C) | 1 | [Amazon (3-pack)](https://amazon.com/Development-30PIN-NodeMCU-ESP32-WROOM-32-CP-2102/dp/B0DNYR973V) |
 | 2.4" 240x320 SPI TFT touchscreen (ILI9341) | 1 | [Amazon (HiLetgo)](https://www.amazon.com/HiLetgo-Display-ILI9341-Touch-240x320/dp/B07WNLNRDN) |
-| Small breadboard | 2 | [Amazon (2 boards required)](https://www.amazon.com/WWZMDiB-SYB-170-Breadboard-Plates-Multicolored/dp/B09YXQJMTG/ref=sr_1_1?crid=2YQCL04XUN6ED&dib=eyJ2IjoiMSJ9.EQvCK09g_r0CejNbKABqFY0gRfQNtZKfRgXvRy06gRhuShrQrwLkEduv62pom3IwSQjYnYUxBRBdO_6jyAv7Er7eNTzeBbCDbKkKKng-te9BgoygT4yWDRRKYOc4rf2aIVo4McrmjL56DSNti1NKXaEc_-Jv9r59Jvifwz_JYxKupv8gSyo0bAuiGn9FbILVt4P87Eqghtza90JvJAhnfLKdZ8kcF-ahmbF5KLVjRME.dhs7ceyMYFQohQbxoA0bmllBlDng29Ekt_2K7mrGuZw&dib_tag=se&keywords=small+breadboards&qid=1798403312&sprefix=small+breadboard%2Caps%2C239&sr=8-1) |
-| Female-to-male jumper wires | 14 | [Amazon (wire kit)](https://www.amazon.com/BOJACK-Solderless-Flexible-Breadboard-Connecting/dp/B08YRGVYPV/ref=sxin_16_pa_sp_search_thematic_sspa?content-id=amzn1.sym.22e020d1-8712-45a1-afb6-7eff39d2414d%3Aamzn1.sym.22e020d1-8712-45a1-afb6-7eff39d2414d&crid=26E5LFJGT9Z3M&cv_ct_cx=breadboard%2Bcables&keywords=breadboard%2Bcables&pd_rd_i=B08YRGVYPV&pd_rd_r=0e1f35aa-5c38-472b-8348-8f0807a8fa03&pd_rd_w=APYyj&pd_rd_wg=AVfVu&pf_rd_p=22e020d1-8712-45a1-afb6-7eff39d2414d&pf_rd_r=RP952ZHG04GC97YHB0WB&qid=1798402919&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D&sprefix=breadboard%2Bcable%2Caps%2C252&sr=1-3-6024b2a3-78e4-4fed-8fed-e1613be3bcce-spons&aref=FO2YQQl4yg&sp_csd=d2lkZ2V0TmFtZT1zcF9zZWFyY2hfdGhlbWF0aWM&th=1) |
+| Small breadboard (400 points) | 2 | [Amazon (3 boards with wires)](https://www.amazon.com/ELEGOO-400-Point-Breadboard-Prototyping-Electronics/dp/B0H7RX1LC9) |
+| Female-to-male jumper wires | 14 | [Amazon (wire kit, not needed with the pack above)](https://www.amazon.com/Elegoo-EL-CP-004-Multicolored-Breadboard-arduino/dp/B01EV70C78) |
 | USB data cable | 1 | Any cable that carries data |
 | 3D printed case | 1 | Printed yourself |
 
@@ -56,23 +56,21 @@ flowchart LR
     s10["T_CS"]
     s11["T_DIN"]
     s12["T_DO"]
-    s13["T_IRQ"]
   end
   subgraph ESP[ESP32]
     e0["3V3"]
     e1["GND"]
-    e2["GPIO 15"]
-    e3["EN"]
-    e4["GPIO 2"]
-    e5["GPIO 13"]
-    e6["GPIO 14"]
-    e7["GPIO 21"]
-    e8["GPIO 12"]
-    e9["GPIO 25"]
-    e10["GPIO 33"]
-    e11["GPIO 32"]
-    e12["GPIO 39 (VN)"]
-    e13["GPIO 36 (VP)"]
+    e2["GPIO 17"]
+    e3["GPIO 5"]
+    e4["GPIO 16"]
+    e5["GPIO 23"]
+    e6["GPIO 18"]
+    e7["GPIO 32"]
+    e8["GPIO 19"]
+    e9["GPIO 18"]
+    e10["GPIO 21"]
+    e11["GPIO 23"]
+    e12["GPIO 19"]
   end
   s0 --- e0
   s1 --- e1
@@ -87,7 +85,6 @@ flowchart LR
   s10 --- e10
   s11 --- e11
   s12 --- e12
-  s13 --- e13
 ```
 
 <details>
@@ -97,18 +94,18 @@ flowchart LR
 |---|---|
 | VCC | 3V3 |
 | GND | GND |
-| CS | GPIO 15 |
-| RESET | EN |
-| D/C | GPIO 2 |
-| SDI (MOSI) | GPIO 13 |
-| SCK | GPIO 14 |
-| LED | GPIO 21 |
-| SDO (MISO) | GPIO 12 |
-| T_CLK | GPIO 25 |
-| T_CS | GPIO 33 |
-| T_DIN | GPIO 32 |
-| T_DO | GPIO 39 (VN) |
-| T_IRQ | GPIO 36 (VP) |
+| CS | GPIO 17 |
+| RESET | GPIO 5 |
+| D/C | GPIO 16 |
+| SDI (MOSI) | GPIO 23 |
+| SCK | GPIO 18 |
+| LED | GPIO 32 |
+| SDO (MISO) | GPIO 19 |
+| T_CLK | GPIO 18 |
+| T_CS | GPIO 21 |
+| T_DIN | GPIO 23 |
+| T_DO | GPIO 19 |
+| T_IRQ | not connected |
 
 </details>
 
@@ -134,19 +131,20 @@ pc/
 
 1. Place the two breadboards side by side and push the ESP32 in so its two pin rows sit on different boards.
 2. Connect the screen with female-to-male wires: the female end on the screen, the male end in the breadboard row of the matching ESP32 pin.
-3. Check every wire against the diagram.
+3. Pins 18, 19 and 23 take two screen wires each, so join them in a breadboard row. This needs a few male-to-male wires too.
+4. Check every wire against the diagram.
 
 ### 3. Program the ESP32
 
 1. Install [Arduino IDE](https://www.arduino.cc/en/software).
 2. In **Boards Manager**, install **esp32** by Espressif Systems.
-3. In **Library Manager**, install **TFT_eSPI** and **XPT2046_Touchscreen**.
+3. In **Library Manager**, install **TFT_eSPI**.
 4. Copy `firmware/User_Setup.h` into `Documents/Arduino/libraries/TFT_eSPI/`, replacing the file there.
 5. Open `firmware/TouchDeck/TouchDeck.ino`.
 6. Choose the board **ESP32 Dev Module** and your COM port.
 7. Click **Upload**. If it can't connect, hold **BOOT** while it uploads.
 
-You should see six buttons on the screen.
+The first time, tap each corner arrow to calibrate the touch. Then you should see six buttons.
 
 ### 4. Set up the Windows PC
 
@@ -179,12 +177,12 @@ Keep the command window open while you use the deck.
 | Problem | Try this |
 |---|---|
 | White or blank screen | Check the wiring and that you copied `User_Setup.h` |
-| Taps hit the wrong button | Set `SHOW_RAW` to `true` in the sketch and adjust the calibration numbers |
+| Taps hit the wrong button | Set `RECALIBRATE` to `true`, upload, tap the corners, then set it back |
 | Page says **Not connected** | Close the Serial Monitor, try another cable, or set `PORT` in `app.py` |
-| Upload fails or board won't start | Hold **BOOT**, or unplug the GPIO 12 wire while uploading |
+| Upload fails or board won't start | Hold **BOOT** while uploading |
 
 ---
 
 ## AI use
 
-I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, debug the Pythone script and web script, and write and fix firmware code. I based the web page on an example layout from Claude.
+I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, write a part of the the Python program and web script and debug them, and write and fix firmware code.
