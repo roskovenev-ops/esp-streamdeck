@@ -101,6 +101,7 @@ TS_Point waitForTap(){
     while (!touch.touched()) delay(10);
     delay(50);
     TS_Point p = touch.getPoint();
+    int t = p.x; p.x = p.y; p.y = t;
     while (touch.touched()) delay(10);
     delay(200);
     return p;
@@ -140,6 +141,7 @@ void setupTouch(){
 bool readTouch(int &x, int &y){
     if (!touch.touched()) return false;
     TS_Point p = touch.getPoint();
+    int t = p.x; p.x = p.y; p.y = t;
     x = constrain(map(p.x, cal[0], cal[2], 20, SCREEN_W - 20), 0, SCREEN_W - 1);
     y = constrain(map(p.y, cal[1], cal[3], 20, SCREEN_H - 20), 0, SCREEN_H - 1);
     return true;
