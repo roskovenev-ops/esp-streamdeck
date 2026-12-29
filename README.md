@@ -76,7 +76,7 @@ The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is req
 <details>
 <summary><b>Show the wiring diagram</b></summary>
  
-![Wiring diagram: touchscreen to ESP32](hardware/wiring-diagram.png)
+![Wiring diagram: touchscreen to ESP32](src/TouchDeck/hardware/wiring-diagram.png)
  
 </details>
  
