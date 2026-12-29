@@ -178,8 +178,7 @@ Keep the command window open while you use the deck.
 | Taps hit the wrong button | Set `RECALIBRATE` to `true`, upload, tap the two dots, then set it back |
 | Page says **Not connected** | Close the Serial Monitor, try another cable, or set `PORT` in `app.py` |
 | Upload fails or board won't start | Hold **BOOT** while uploading |
-IMPORTANT: If the board is conected it runs, the website also runs but when you press a button nothing happens try closing 
-the Arduino IDE becouse the phython script cant read the Serial while it's opened in the IDE
+IMPORTANT: If the board is conected and it runs, the website also runs but when you press a button nothing happens || Try closing the Arduino IDE becouse the phython script cant read the Serial while it's opened in the IDE
 
 ---
 
