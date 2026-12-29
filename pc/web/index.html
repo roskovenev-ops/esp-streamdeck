@@ -10,6 +10,7 @@
     <header>
         <h1>Touch Deck</h1>
         <p id="status">Connecting...</p>
+        <button type="button" id="theme">Dark mode</button>
     </header>
 
     <main>
@@ -71,5 +72,20 @@
     </main>
 
     <script src="app.js"></script>
+    <script>
+        // remembers your choice; the first time it follows Windows
+        const themeButton = document.getElementById("theme");
+        function setTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            themeButton.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+        }
+        setTheme(localStorage.getItem("theme") ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+        themeButton.addEventListener("click", () => {
+            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("theme", next);
+            setTheme(next);
+        });
+    </script>
 </body>
 </html>

@@ -124,3 +124,21 @@ select {
 #icons button, #colors button { width: 34px; height: 34px; padding: 4px; border: 1px solid #8b9099; border-radius: 4px; background: #fff; color: #16181d; cursor: pointer; }
 #icons button[aria-pressed="true"], #colors button[aria-pressed="true"] { outline: 3px solid #16181d; outline-offset: 1px; }
 #color-all { margin-top: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+
+/* ---------- dark mode ---------- */
+:root { color-scheme: light; }
+h1 { margin-right: auto; }
+#theme { padding: 4px 10px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"] body { background: #15171b; color: #eceef1; }
+:root[data-theme="dark"] header { border-bottom-color: #eceef1; }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select { border-bottom-color: #9aa0aa; }
+:root[data-theme="dark"] option { background: #22252b; color: #eceef1; }
+:root[data-theme="dark"] #boxes { border-color: #474c56; }
+:root[data-theme="dark"] #save { background: #eceef1; color: #15171b; }
+:root[data-theme="dark"] #save:hover { background: #9db4ff; }
+:root[data-theme="dark"] #icons button { background: #262a32; color: #eceef1; }
+:root[data-theme="dark"] #icons button[aria-pressed="true"],
+:root[data-theme="dark"] #colors button[aria-pressed="true"] { outline-color: #eceef1; }
