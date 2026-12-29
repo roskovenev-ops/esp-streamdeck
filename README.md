@@ -12,10 +12,6 @@ A small Stream Deck-style controller for Windows. Tap a button on the touchscree
  
 ## Planned features
  
-- [ ] 6 touch buttons on a 2.4" screen
-- [ ] Sends button presses to the PC over USB
-- [ ] Button actions, names, icons and colors editable without reflashing
-- [ ] Web page with light and dark mode
 - [ ] 3D printed case
  
 ## How it works
