@@ -38,19 +38,32 @@
 
             <label for="action">What it does</label>
             <select id="action">
-                <option value="mute">Mute sound</option>
-                <option value="play">Play or pause</option>
-                <option value="next">Next track</option>
                 <option value="browser">Open browser</option>
                 <option value="copy">Copy</option>
                 <option value="paste">Paste</option>
+                <option value="previous">Previous track</option>
+                <option value="play">Play or pause</option>
+                <option value="next">Next track</option>
+                <option value="mute">Mute sound</option>
+                <option value="louder">Volume up</option>
+                <option value="quieter">Volume down</option>
+                <option value="screenshot">Screenshot</option>
+                <option value="lock">Lock the PC</option>
+                <option value="shortcut">Keyboard shortcut</option>
+                <option value="app">Open an app</option>
                 <option value="custom">Open a link</option>
             </select>
 
-            <div id="custom-link-field" hidden>
-                <label for="custom-link">Link</label>
-                <input type="url" id="custom-link" placeholder="https://example.com">
+            <div id="value-field" hidden>
+                <label for="value" id="value-label">Details</label>
+                <input type="text" id="value">
             </div>
+
+            <label>Icon</label>
+            <div id="icons"></div>
+            <label>Color</label>
+            <div id="colors"></div>
+            <button type="button" id="color-all">Use this color on all buttons</button>
 
             <button type="button" id="save">Save button</button>
             <p id="message" role="status"></p>

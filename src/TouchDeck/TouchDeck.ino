@@ -24,8 +24,14 @@ const bool RECALIBRATE = false;
 // ---------- Buttons ----------
 struct Button {
     char label[12];
-    uint16_t color;
+    uint8_t color;    // number in the RGB list below
+    uint8_t icon;     // 0 = no icon
 };
+
+// black, white, red, green, blue, purple, navy, maroon, orange, yellow, gray
+const uint8_t RGB[][3] = {{0,0,0},{255,255,255},{200,36,28},{16,107,43},{23,64,196},
+    {113,32,125},{20,35,92},{116,21,38},{224,108,0},{242,194,0},{91,97,107}};
+const int COLOR_COUNT = 11;
 
 const int COLS = 3;
 const int ROWS = 2;
@@ -34,12 +40,8 @@ const int BTN_W = (SCREEN_W - GAP * (COLS + 1)) / COLS;
 const int BTN_H = (SCREEN_H - GAP * (ROWS + 1)) / ROWS;
 
 Button buttons[COLS * ROWS] = {
-    {"Mute", ILI9341_RED},
-    {"Play", ILI9341_DARKGREEN},
-    {"Next", ILI9341_BLUE},
-    {"Browser", ILI9341_PURPLE},
-    {"Copy", ILI9341_NAVY},
-    {"Paste", ILI9341_MAROON}
+    {"Browser", 2, 1}, {"Copy", 3, 2}, {"Paste", 4, 3},
+    {"Previous", 5, 4}, {"Pause", 6, 5}, {"Next", 7, 6}
 };
 
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
@@ -56,31 +58,139 @@ void buttonPosition ( int i, int &x, int &y){
     x = GAP + (i % COLS) * (BTN_W + GAP);
     y = GAP + (i / COLS) * (BTN_H + GAP);
 }
-void drawButton ( int i, bool pressed){
+void frame(int x, int y, int w, int h, uint16_t c){
+    tft.drawRect(x, y, w, h, c);
+    tft.drawRect(x + 1, y + 1, w - 2, h - 2, c);
+}
+void ring(int x, int y, int r, uint16_t c){
+    tft.drawCircle(x, y, r, c);
+    tft.drawCircle(x, y, r - 1, c);
+}
+void thickLine(int x1, int y1, int x2, int y2, uint16_t c){
+    tft.drawLine(x1, y1, x2, y2, c);
+    if (y1 == y2) tft.drawLine(x1, y1 + 1, x2, y2 + 1, c);
+    else tft.drawLine(x1 + 1, y1, x2 + 1, y2, c);
+}
+
+// icons are 32 x 32 pixels, (x, y) is the top left corner
+void drawIcon(int icon, int x, int y, uint16_t c){
+    switch (icon){
+        case 1:  // globe
+            ring(x+16, y+16, 13, c);
+            thickLine(x+3, y+16, x+29, y+16, c);
+            frame(x+10, y+5, 12, 22, c);
+            break;
+        case 2:  // copy
+            frame(x+5, y+4, 16, 20, c);
+            frame(x+11, y+9, 16, 20, c);
+            break;
+        case 3:  // paste
+            frame(x+6, y+5, 20, 24, c);
+            tft.fillRect(x+11, y+2, 10, 6, c);
+            thickLine(x+11, y+15, x+21, y+15, c);
+            thickLine(x+11, y+21, x+21, y+21, c);
+            break;
+        case 4:  // previous
+            tft.fillRect(x+5, y+7, 4, 18, c);
+            tft.fillTriangle(x+18, y+7, x+18, y+25, x+9, y+16, c);
+            tft.fillTriangle(x+27, y+7, x+27, y+25, x+18, y+16, c);
+            break;
+        case 5:  // play
+            tft.fillTriangle(x+4, y+6, x+4, y+26, x+17, y+16, c);
+            tft.fillRect(x+20, y+6, 4, 20, c);
+            tft.fillRect(x+26, y+6, 4, 20, c);
+            break;
+        case 6:  // next
+            tft.fillTriangle(x+5, y+7, x+5, y+25, x+14, y+16, c);
+            tft.fillTriangle(x+14, y+7, x+14, y+25, x+23, y+16, c);
+            tft.fillRect(x+23, y+7, 4, 18, c);
+            break;
+        case 7:  // mute
+            tft.fillRect(x+4, y+12, 6, 8, c);
+            tft.fillTriangle(x+8, y+16, x+18, y+5, x+18, y+27, c);
+            thickLine(x+21, y+12, x+29, y+20, c);
+            thickLine(x+29, y+12, x+21, y+20, c);
+            break;
+        case 8:  // louder
+            tft.fillRect(x+4, y+12, 6, 8, c);
+            tft.fillTriangle(x+8, y+16, x+18, y+5, x+18, y+27, c);
+            thickLine(x+21, y+16, x+29, y+16, c);
+            thickLine(x+25, y+12, x+25, y+20, c);
+            break;
+        case 9:  // quieter
+            tft.fillRect(x+4, y+12, 6, 8, c);
+            tft.fillTriangle(x+8, y+16, x+18, y+5, x+18, y+27, c);
+            thickLine(x+21, y+16, x+29, y+16, c);
+            break;
+        case 10:  // camera
+            frame(x+3, y+10, 26, 18, c);
+            tft.fillRect(x+10, y+6, 12, 4, c);
+            ring(x+16, y+19, 6, c);
+            break;
+        case 11:  // lock
+            ring(x+16, y+12, 7, c);
+            tft.fillRect(x+7, y+15, 18, 14, c);
+            break;
+        case 12:  // keyboard
+            frame(x+2, y+8, 28, 17, c);
+            tft.fillRect(x+6, y+12, 3, 3, c);
+            tft.fillRect(x+12, y+12, 3, 3, c);
+            tft.fillRect(x+18, y+12, 3, 3, c);
+            tft.fillRect(x+24, y+12, 3, 3, c);
+            tft.fillRect(x+9, y+19, 14, 3, c);
+            break;
+        case 13:  // window
+            frame(x+4, y+5, 24, 22, c);
+            tft.fillRect(x+4, y+5, 24, 6, c);
+            break;
+        case 14:  // heart
+            tft.fillCircle(x+10, y+11, 6, c);
+            tft.fillCircle(x+22, y+11, 6, c);
+            tft.fillTriangle(x+4, y+13, x+28, y+13, x+16, y+29, c);
+            break;
+        case 15:  // star
+            tft.fillTriangle(x+16, y+2, x+5, y+23, x+27, y+23, c);
+            tft.fillTriangle(x+16, y+30, x+5, y+9, x+27, y+9, c);
+            break;
+    }
+}
+
+void drawButton(int i, bool pressed){
     int x, y;
-    buttonPosition(i , x, y);
-    uint16_t fill = pressed ? ILI9341_DARKGREY : buttons[i].color;
+    buttonPosition(i, x, y);
+    Button &b = buttons[i];
+    const uint8_t *rgb = RGB[pressed ? 10 : b.color];
+    uint16_t fill = tft.color565(rgb[0], rgb[1], rgb[2]);
+    // dark text on white, orange and yellow
+    bool light = !pressed && (b.color == 1 || b.color == 8 || b.color == 9);
+    uint16_t ink = light ? ILI9341_BLACK : ILI9341_WHITE;
 
     tft.fillRoundRect(x, y, BTN_W, BTN_H, 10, fill);
     tft.drawRoundRect(x, y, BTN_W, BTN_H, 10, ILI9341_WHITE);
-    int len = strlen(buttons[i].label);
-    int size = len <= 7 ? 2 : 1;   // smaller text for long names
-    tft.setTextColor(ILI9341_WHITE);
+
+    int len = strlen(b.label);
+    int size = len <= 7 ? 2 : 1;
+    int textY = b.icon ? y + 24 : y + (BTN_H - 8 * size) / 2;
+    tft.setTextColor(ink);
     tft.setTextSize(size);
-    tft.setCursor(x + (BTN_W - len * 6 * size) / 2, y + (BTN_H - 8 * size) / 2);
-    tft.print(buttons[i].label);
+    tft.setCursor(x + (BTN_W - len * 6 * size) / 2, textY);
+    tft.print(b.label);
+    drawIcon(b.icon, x + (BTN_W - 32) / 2, y + 54, ink);
 }
 
 char incoming[32];        // text arriving from the PC
 int incomingLen = 0;
 
-// "N1:Music" renames button 1
+// "S1:2,1,Browser" = button 1, color 2, icon 1, name Browser
 void handleMessage(){
-    if (incomingLen < 3 || incoming[0] != 'N' || incoming[2] != ':') return;
-    int i = incoming[1] - '1';
-    if (i < 0 || i >= COLS * ROWS) return;
-    strlcpy(buttons[i].label, incoming + 3, sizeof(buttons[i].label));
-    drawButton(i, false);
+    int n, color, icon, start = 0;
+    if (sscanf(incoming, "S%d:%d,%d,%n", &n, &color, &icon, &start) != 3 || start == 0) return;
+    if (n < 1 || n > COLS * ROWS || color < 0 || color >= COLOR_COUNT) return;
+    Button &b = buttons[n - 1];
+    b.color = color;
+    b.icon = icon;
+    strlcpy(b.label, incoming + start, sizeof(b.label));
+    drawButton(n - 1, false);
 }
 
 void readFromPC(){
@@ -101,7 +211,7 @@ TS_Point waitForTap(){
     while (!touch.touched()) delay(10);
     delay(50);
     TS_Point p = touch.getPoint();
-    int t = p.x; p.x = p.y; p.y = t;
+    int t = p.x; p.x = p.y; p.y = t;   // this screen has X and Y swapped
     while (touch.touched()) delay(10);
     delay(200);
     return p;
@@ -121,8 +231,8 @@ void setupTouch(){
     Preferences prefs;
     prefs.begin("touchdeck", false);
 
-    if (!RECALIBRATE && prefs.getBytesLength("tapcal") == sizeof(cal)){
-        prefs.getBytes("tapcal", cal, sizeof(cal));
+    if (!RECALIBRATE && prefs.getBytesLength("tapswap") == sizeof(cal)){
+        prefs.getBytes("tapswap", cal, sizeof(cal));
     } else {
         do {
             drawTarget(20, 20);
@@ -131,7 +241,7 @@ void setupTouch(){
             TS_Point b = waitForTap();
             cal[0] = a.x; cal[1] = a.y; cal[2] = b.x; cal[3] = b.y;
         } while (abs(cal[2] - cal[0]) < 1000 || abs(cal[3] - cal[1]) < 1000);  // bad taps: try again
-        prefs.putBytes("tapcal", cal, sizeof(cal));
+        prefs.putBytes("tapswap", cal, sizeof(cal));
         tft.fillScreen(ILI9341_BLACK);
     }
     prefs.end();
@@ -141,7 +251,7 @@ void setupTouch(){
 bool readTouch(int &x, int &y){
     if (!touch.touched()) return false;
     TS_Point p = touch.getPoint();
-    int t = p.x; p.x = p.y; p.y = t;
+    int t = p.x; p.x = p.y; p.y = t;   // this screen has X and Y swapped
     x = constrain(map(p.x, cal[0], cal[2], 20, SCREEN_W - 20), 0, SCREEN_W - 1);
     y = constrain(map(p.y, cal[1], cal[3], 20, SCREEN_H - 20), 0, SCREEN_H - 1);
     return true;

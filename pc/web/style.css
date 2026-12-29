@@ -65,15 +65,9 @@ main {
     font-weight: 400;
 }
 
-#button-1 { background: #c8241c; }
-#button-2 { background: #106b2b; }
-#button-3 { background: #1740c4; }
-#button-4 { background: #71207d; }
-#button-5 { background: #14235c; }
-#button-6 { background: #741526; }
 
 #boxes button:hover { filter: brightness(1.15); }
-#boxes button:active { background: #6b6f76; }
+#boxes button:active { filter: brightness(0.7); }
 
 label {
     display: block;
@@ -123,3 +117,10 @@ select {
     main { grid-template-columns: 1fr; }
     #boxes { border-width: 8px; font-size: 13px; }
 }
+
+#boxes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#boxes svg { width: 34%; }
+#icons, #colors { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#icons button, #colors button { width: 34px; height: 34px; padding: 4px; border: 1px solid #8b9099; border-radius: 4px; background: #fff; color: #16181d; cursor: pointer; }
+#icons button[aria-pressed="true"], #colors button[aria-pressed="true"] { outline: 3px solid #16181d; outline-offset: 1px; }
+#color-all { margin-top: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
