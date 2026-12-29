@@ -1,3 +1,7 @@
+
+
+README
+ · MD
 # ESP32 Touch Deck
  
 A small Stream Deck-style controller for Windows. Tap a button on the touchscreen and your PC does something: copy, paste, control music, open an app and more.
@@ -12,6 +16,10 @@ A small Stream Deck-style controller for Windows. Tap a button on the touchscree
  
 ## Planned features
  
+- [ ] 6 touch buttons on a 2.4" screen
+- [ ] Sends button presses to the PC over USB
+- [ ] Button actions, names, icons and colors editable without reflashing
+- [ ] Web page with light and dark mode
 - [ ] 3D printed case
  
 ## How it works
@@ -48,11 +56,6 @@ The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is req
  
 > Unplug the USB cable before wiring.
  
-![Wiring diagram: touchscreen to ESP32](src/TouchDeck/hardware/wiring-diagram.png)
- 
-<details>
-<summary><b>Same wiring as a table</b></summary>
- 
 | Screen pin | ESP32 pin |
 |---|---|
 | VCC | 3V3 |
@@ -69,6 +72,11 @@ The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is req
 | T_DIN | GPIO 23 |
 | T_DO | GPIO 19 |
 | T_IRQ | not connected |
+ 
+<details>
+<summary><b>Show the wiring diagram</b></summary>
+ 
+![Wiring diagram: touchscreen to ESP32](hardware/wiring-diagram.png)
  
 </details>
  
@@ -152,7 +160,6 @@ Keep the command window open while you use the deck.
  
 ---
  
-
 ## AI use
 
 I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, write part of the Python program and web script and help debug, write and fix firmware code.
