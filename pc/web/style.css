@@ -142,3 +142,10 @@ h1 { margin-right: auto; }
 :root[data-theme="dark"] #icons button { background: #262a32; color: #eceef1; }
 :root[data-theme="dark"] #icons button[aria-pressed="true"],
 :root[data-theme="dark"] #colors button[aria-pressed="true"] { outline-color: #eceef1; }
+
+/* ---------- info under the settings ---------- */
+#info { max-width: 62ch; margin-top: 64px; border-top: 2px solid currentColor; }
+#info h2 { margin: 32px 0 8px; font: 700 24px Georgia, serif; }
+#info h3 { margin: 20px 0 4px; font-size: 16px; }
+#info p { margin: 0 0 10px; }
+#info a { color: inherit; text-underline-offset: 3px; }

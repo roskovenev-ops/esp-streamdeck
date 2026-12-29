@@ -71,6 +71,36 @@
         </section>
     </main>
 
+    <article id="info">
+        <h2>How it works</h2>
+        <p>Touch Deck is a small button box made from an ESP32 and a touchscreen.</p>
+        <ol>
+            <li>You tap a button on the screen.</li>
+            <li>The ESP32 sends the button's number to the PC over the USB cable.</li>
+            <li>A Python program on the PC runs the action you picked on this page.</li>
+        </ol>
+        <p>Choose a button above, set it up and press Save. Keep the Python window open while you use the deck.</p>
+        <p>The code, wiring and parts list are in the
+            <a href="https://github.com/YOUR-USERNAME/esp-streamdeck">GitHub repo</a>.</p>
+
+        <h2>If something goes wrong</h2>
+
+        <h3>The board and website run, but pressing a button does nothing</h3>
+        <p><strong>Important:</strong> close the Arduino IDE. The Python program can't read the serial port while the IDE has it open.</p>
+
+        <h3>The page says Not connected</h3>
+        <p>Use a USB cable that carries data, then unplug it and plug it back in.</p>
+
+        <h3>The screen is white or gray</h3>
+        <p>Check the wiring and the pin numbers at the top of the sketch.</p>
+
+        <h3>Taps land on the wrong button</h3>
+        <p>Set RECALIBRATE to true in the sketch, upload, tap the two dots, then set it back to false and upload again.</p>
+
+        <h2>Contact</h2>
+        <p>Still stuck? Email me at <a href="mailto:roskovenev@gmail.com">roskovenev@gmail.com</a> and say what you tried and what happened.</p>
+    </article>
+
     <script src="app.js"></script>
     <script>
         // remembers your choice; the first time it follows Windows
