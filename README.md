@@ -29,10 +29,11 @@ The 30-pin ESP32 can't act as a USB keyboard by itself, so the PC program is req
 
 | Part | Qty | Buy |
 |---|---|---|
-| ESP32 dev board (30-pin, USB-C) | 1 | [Amazon (3-pack)](https://amazon.com/Development-30PIN-NodeMCU-ESP32-WROOM-32-CP-2102/dp/B0DNYR973V) |
+| ESP32 dev board (30-pin, USB-C) | 1 | [Amazon - 3-pack (1 required)](https://amazon.com/Development-30PIN-NodeMCU-ESP32-WROOM-32-CP-2102/dp/B0DNYR973V) |
 | 2.4" 240x320 SPI TFT touchscreen (ILI9341) | 1 | [Amazon (HiLetgo)](https://www.amazon.com/HiLetgo-Display-ILI9341-Touch-240x320/dp/B07WNLNRDN) |
-| Small breadboard (400 points) | 2 | [Amazon (3 boards with wires)](https://www.amazon.com/ELEGOO-400-Point-Breadboard-Prototyping-Electronics/dp/B0H7RX1LC9) |
-| Female-to-male jumper wires | 14 | [Amazon (wire kit, not needed with the pack above)](https://www.amazon.com/Elegoo-EL-CP-004-Multicolored-Breadboard-arduino/dp/B01EV70C78) |
+| Small breadboard (400 points) | 2 | [Amazon - 3 boards with wires (only 2 required)](https://www.amazon.com/ELEGOO-400-Point-Breadboard-Prototyping-Electronics/dp/B0H7RX1LC9) |
+| Female-to-male jumper wires | 14 | [Amazon - wire kit, the pack that comes with the breadboards above isn't compatable with this project)](https://www.amazon.com/BOJACK-Solderless-Flexible-Breadboard-Connecting/dp/B08YRGVYPV/ref=sr_1_2_sspa?crid=2SFSNTGI95S7R&dib=eyJ2IjoiMSJ9.CcEv2TmrblMy6ojhVwXwOVUUMy72BpTy-LKHbH6nV90OiGZ9HX0Z4FIWvJDm90ufgXA36AVCnLzXIhL4j3UytIH3UIOwA5fEhpynbRX7UzB0sbPKyaNRlFp37dyBXT1vGzDn8TE65cO1_f_nLUCn-Y8VX_GJgWkyc7_d5FlP2MVYIyG12uMX0RL0XfeEc9_LK9V6rBytBQ3yuvW-DH89FxIA-LOEJa6J-HfIBE67B_M.KDXUAqj-64mXiHQcca6gvzKo6NR5ywoEKCQ3AHNF4NU&dib_tag=se&keywords=jumper%2Bwires%2Bfor%2Bbreadboard&qid=1798509957&sprefix=jumper%2Bwires%2Bfor%2B%2Caps%2C228&sr=8-2-spons&sp_csd=d2lkZ2V0TmFtZT1zcF9hdGY&th=1) |
+|Female to male pins (required so the screen doesnt touch the esp32)|1|https://www.amazon.com/EGSCST-2-54mm-Connector-Assortment-Breadboard/dp/B0GLHJ3DXH/ref=sr_1_10?crid=20EY9O3AKDDE5&dib=eyJ2IjoiMSJ9.QGbaFF62mgZ1Tf0J7CajkNYUOuZTRN1dDc9M3w2cS0SCkW7dtl68Q7nC_OBOWKc5aCT1eppDgbvy78j8Vc-OjyFifWH02bk_1gMUBDTYUP6omIFw0qbXoU86IiQAF7CaAPL6W7ueDRT_luLCf1_0N0wZNUCqVihWUYG_VrGPmU1XKmo_zPY3g4GkBdMJg6J8m8BY67FGrpZPlwUuaFHE-KO63IPESEa3SuO157Rl7p4.MWBR5y1_X9-CQFyTlxcm2VKYeB7JxdxqQzpkPuYCbqg&dib_tag=se&keywords=female+to+male+pins&qid=1798510215&sprefix=female+to+male+pins%2Caps%2C258&sr=8-10|
 | USB data cable | 1 | Any cable that carries data |
 | 3D printed case | 1 | Printed yourself |
 
