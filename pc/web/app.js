@@ -1,209 +1,156 @@
-"""Touch Deck: serves the settings page and runs the button actions."""
-import json
-import os
-import threading
-import time
-import webbrowser
-from pathlib import Path
+// drawn on a 32 x 32 grid, the same shapes the touchscreen draws
+const ICONS = ["", "O 16 16 13;L 3 16 29 16;F 10 5 12 22", "F 5 4 16 20;F 11 9 16 20", "F 6 5 20 24;R 11 2 10 6;L 11 15 21 15;L 11 21 21 21", "R 5 7 4 18;T 18 7 18 25 9 16;T 27 7 27 25 18 16", "T 4 6 4 26 17 16;R 20 6 4 20;R 26 6 4 20", "T 5 7 5 25 14 16;T 14 7 14 25 23 16;R 23 7 4 18", "R 4 12 6 8;T 8 16 18 5 18 27;L 21 12 29 20;L 29 12 21 20", "R 4 12 6 8;T 8 16 18 5 18 27;L 21 16 29 16;L 25 12 25 20", "R 4 12 6 8;T 8 16 18 5 18 27;L 21 16 29 16", "F 3 10 26 18;R 10 6 12 4;O 16 19 6", "O 16 12 7;R 7 15 18 14", "F 2 8 28 17;R 6 12 3 3;R 12 12 3 3;R 18 12 3 3;R 24 12 3 3;R 9 19 14 3", "F 4 5 24 22;R 4 5 24 6", "C 10 11 6;C 22 11 6;T 4 13 28 13 16 29", "T 16 2 5 23 27 23;T 16 30 5 9 27 9"];
+const ICON_NAMES = ["none", "globe", "copy", "paste", "previous", "play", "next", "mute", "louder", "quieter", "camera", "lock", "keyboard", "window", "heart", "star"];
+const COLORS = ["#000000", "#ffffff", "#c8241c", "#106b2b", "#1740c4", "#71207d",
+                "#14235c", "#741526", "#e06c00", "#f2c200", "#5b616b"];
+const COLOR_NAMES = ["black", "white", "red", "green", "blue", "purple",
+                     "navy", "maroon", "orange", "yellow", "gray"];
+const FIELDS = {
+    shortcut: ["Shortcut", "ctrl+shift+t"],
+    app: ["App path", "notepad or C:\\...\\app.exe"],
+    custom: ["Link", "https://example.com"],
+};
 
-import serial
-from serial.tools import list_ports
-from flask import Flask, abort, jsonify, request
-from pynput.keyboard import Controller, Key, KeyCode
+function iconSvg(number) {
+    const shapes = ICONS[number].split(";").filter(Boolean).map((part) => {
+        const [kind, ...n] = part.split(" ");
+        const [a, b, c, d, e, f] = n;
+        if (kind === "R") return `<rect x="${a}" y="${b}" width="${c}" height="${d}"/>`;
+        if (kind === "F") return `<rect x="${+a + 1}" y="${+b + 1}" width="${c - 2}" height="${d - 2}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+        if (kind === "C") return `<circle cx="${a}" cy="${b}" r="${c}"/>`;
+        if (kind === "O") return `<circle cx="${a}" cy="${b}" r="${c - 1}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+        if (kind === "L") return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="currentColor" stroke-width="2"/>`;
+        return `<polygon points="${a},${b} ${c},${d} ${e},${f}"/>`;
+    });
+    return `<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">${shapes.join("")}</svg>`;
+}
 
-PORT = None  # found automatically. To force one, write e.g. "COM3"
-URL = "http://127.0.0.1:5000"
-CONFIG_FILE = Path(__file__).with_name("config.json")
-ACTIONS = ["browser", "copy", "paste", "previous", "play", "next", "mute", "louder",
-           "quieter", "screenshot", "lock", "shortcut", "app", "custom"]
-NAMES = ["Browser", "Copy", "Paste", "Previous", "Pause", "Next"]
-BUILT_IN_APPS = {"notepad", "calc", "mspaint", "explorer"}
-COLOR_COUNT, ICON_COUNT = 11, 16
-MEDIA = {"previous": Key.media_previous, "play": Key.media_play_pause, "next": Key.media_next,
-         "mute": Key.media_volume_mute, "louder": Key.media_volume_up,
-         "quieter": Key.media_volume_down}
-KEYS = {"ctrl": Key.ctrl, "shift": Key.shift, "alt": Key.alt, "win": Key.cmd, "enter": Key.enter,
-        "esc": Key.esc, "tab": Key.tab, "space": Key.space, "delete": Key.delete,
-        "up": Key.up, "down": Key.down, "left": Key.left, "right": Key.right,
-        **{f"f{n}": getattr(Key, f"f{n}") for n in range(1, 13)}}
+const byId = (id) => document.getElementById(id);
+const buttonSelect = byId("button-select");
+const nameInput = byId("name");
+const actionSelect = byId("action");
+const valueInput = byId("value");
+let color = 0;
+let icon = 0;
+const message = byId("message");
+let buttons = {};
 
-app = Flask(__name__, static_folder="web", static_url_path="")
-keyboard = Controller()
-esp = None                  # the open serial port, or None
-lock = threading.Lock()     # one write to the ESP32 at a time
+// "button3" -> "3"
+const selected = () => buttonSelect.value.replace("button", "");
 
+function showField() {
+    const field = FIELDS[actionSelect.value];
+    byId("value-field").hidden = !field;
+    if (field) [byId("value-label").textContent, valueInput.placeholder] = field;
+}
 
-def load_config():
-    config = {str(n): {"name": NAMES[n - 1], "action": ACTIONS[n - 1], "value": "",
-                       "color": n + 1, "icon": n} for n in range(1, 7)}
-    if CONFIG_FILE.exists():
-        for number, saved in json.loads(CONFIG_FILE.read_text(encoding="utf-8")).items():
-            saved.setdefault("value", saved.pop("link", ""))
-            config[number].update(saved)
-    return config
+function markPicked() {
+    [...byId("icons").children].forEach((el, n) => el.setAttribute("aria-pressed", n === icon));
+    [...byId("colors").children].forEach((el, n) => el.setAttribute("aria-pressed", n === color));
+}
 
+function showForm() {
+    const button = buttons[selected()];
+    if (!button) return;
+    nameInput.value = button.name;
+    actionSelect.value = button.action;
+    valueInput.value = button.value;
+    color = button.color;
+    icon = button.icon;
+    showField();
+    markPicked();
+    message.textContent = "";
+}
 
-config = load_config()
+function showData(data) {
+    buttons = data.buttons;
+    for (const [number, button] of Object.entries(buttons)) {
+        const box = byId("button-" + number);
+        const label = document.createElement("span");
+        label.textContent = button.name;
+        box.replaceChildren(label);
+        if (button.icon) box.insertAdjacentHTML("beforeend", iconSvg(button.icon));
+        box.style.background = COLORS[button.color];
+        box.style.color = [1, 8, 9].includes(button.color) ? "#000" : "#fff";
+    }
+    showStatus(data.connected);
+}
 
+function showStatus(connected) {
+    byId("status").textContent = connected ? "Connected" : "Not connected";
+}
 
-def send_button(number):
-    b = config[number]
-    with lock:
-        if esp:
-            try:
-                esp.write(f"S{number}:{b['color']},{b['icon']},{b['name']}\n".encode("ascii"))
-            except serial.SerialException:
-                pass  # unplugged: serial_loop will reconnect
+async function load() {
+    const response = await fetch("/api/config");
+    showData(await response.json());
+    showForm();
+}
 
+buttonSelect.addEventListener("change", showForm);
 
-def tap(key):
-    keyboard.press(key)
-    keyboard.release(key)
+actionSelect.addEventListener("change", showField);
 
+ICONS.forEach((_, n) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.title = ICON_NAMES[n];
+    el.innerHTML = n ? iconSvg(n) : "–";
+    el.addEventListener("click", () => { icon = n; markPicked(); });
+    byId("icons").append(el);
+});
 
-def parse_shortcut(text):
-    """'ctrl+shift+t' -> list of keys, or None if something is unknown."""
-    keys = []
-    for part in text.lower().replace(" ", "").split("+"):
-        if part in KEYS:
-            keys.append(KEYS[part])
-        elif len(part) == 1 and part.isascii() and part.isalnum():
-            keys.append(KeyCode.from_vk(ord(part.upper())))
-        else:
-            return None
-    return keys
+COLORS.forEach((hex, n) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.title = COLOR_NAMES[n];
+    el.style.background = hex;
+    el.addEventListener("click", () => { color = n; markPicked(); });
+    byId("colors").append(el);
+});
 
+// clicking a coloured box selects it
+for (let n = 1; n <= 6; n++) {
+    byId("button-" + n).addEventListener("click", () => {
+        buttonSelect.value = "button" + n;
+        showForm();
+    });
+}
 
-def press_together(keys):
-    for key in keys:
-        keyboard.press(key)
-    for key in reversed(keys):
-        keyboard.release(key)
+async function send(url, body) {
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            message.textContent = data.error;
+            return;
+        }
+        showData(data);
+        showForm();
+        message.textContent = "Saved";
+    } catch {
+        message.textContent = "Can't reach app.py. Is it running?";
+    }
+}
 
+byId("save").addEventListener("click", () => send("/api/config", {
+    button: selected(), name: nameInput.value, action: actionSelect.value,
+    value: valueInput.value, color, icon,
+}));
 
-def run_action(number):
-    action, value = config[number]["action"], config[number]["value"]
-    if action in MEDIA:
-        tap(MEDIA[action])
-    elif action == "browser":
-        webbrowser.open("https://www.google.com")
-    elif action in ("copy", "paste"):
-        press_together(parse_shortcut("ctrl+c" if action == "copy" else "ctrl+v"))
-    elif action == "screenshot":
-        press_together(parse_shortcut("win+shift+s"))
-    elif action == "lock":
-        import ctypes
-        ctypes.windll.user32.LockWorkStation()
-    elif action == "shortcut":
-        press_together(parse_shortcut(value) or [])
-    elif action == "app" and value:
-        os.startfile(value)
-    elif action == "custom" and value:
-        webbrowser.open(value)
+byId("color-all").addEventListener("click", () => send("/api/color-all", { color }));
 
+// update the connection label every 2 seconds
+setInterval(async () => {
+    try {
+        const response = await fetch("/api/config");
+        showStatus((await response.json()).connected);
+    } catch {
+        showStatus(false);
+    }
+}, 2000);
 
-def find_port():
-    if PORT:
-        return PORT
-    usb_chips = {0x10C4, 0x1A86, 0x0403}  # CP210x, CH340, FTDI
-    for p in list_ports.comports():
-        if p.vid in usb_chips:
-            return p.device
-    return None
-
-
-def serial_loop():
-    global esp
-    while True:
-        port = find_port()
-        if port:
-            try:
-                with serial.Serial(port, 115200, timeout=1) as connection:
-                    esp = connection
-                    time.sleep(2)  # the ESP32 may restart when the port opens
-                    for number in config:
-                        send_button(number)
-                    while True:
-                        line = connection.readline().decode(errors="ignore").strip()
-                        if line == "READY":
-                            for number in config:
-                                send_button(number)
-                        elif line.startswith("B") and line[1:] in config:
-                            try:
-                                run_action(line[1:])
-                            except Exception as error:
-                                print("Action failed:", error)
-                        # anything else is ignored
-            except serial.SerialException as error:
-                print("Serial:", error)
-            esp = None
-        time.sleep(2)
-
-
-@app.before_request
-def only_this_pc():
-    if request.host not in ("127.0.0.1:5000", "localhost:5000"):
-        abort(403)
-
-
-@app.get("/")
-def home():
-    return app.send_static_file("index.html")
-
-
-@app.get("/api/config")
-def get_config():
-    return jsonify(buttons=config, connected=esp is not None)
-
-
-def saved():
-    CONFIG_FILE.write_text(json.dumps(config, indent=2), encoding="utf-8")
-    return jsonify(buttons=config, connected=esp is not None)
-
-
-def valid_number(x, count):
-    return type(x) is int and 0 <= x < count
-
-
-@app.post("/api/config")
-def save_config():
-    data = request.get_json()
-    number = str(data.get("button", ""))
-    action = data.get("action")
-    value = str(data.get("value", "")).strip().strip('"')
-    color, icon = data.get("color"), data.get("icon")
-    name = "".join(c for c in str(data.get("name", "")) if " " <= c <= "~")[:11]
-
-    if number not in config or action not in ACTIONS:
-        return jsonify(error="Unknown button or action"), 400
-    if not valid_number(color, COLOR_COUNT) or not valid_number(icon, ICON_COUNT):
-        return jsonify(error="Unknown color or icon"), 400
-    if action == "custom" and not value.startswith(("http://", "https://")):
-        return jsonify(error="The link must start with http:// or https://"), 400
-    if action == "shortcut" and not parse_shortcut(value):
-        return jsonify(error="Write it like ctrl+shift+t"), 400
-    if action == "app" and value.lower() not in BUILT_IN_APPS and not (
-            value.lower().endswith((".exe", ".lnk")) and Path(value).is_file()):
-        return jsonify(error="Paste the full path of an .exe or shortcut file"), 400
-
-    config[number] = {"name": name or f"Button {number}", "action": action,
-                      "value": value, "color": color, "icon": icon}
-    send_button(number)
-    return saved()
-
-
-@app.post("/api/color-all")
-def color_all():
-    color = request.get_json().get("color")
-    if not valid_number(color, COLOR_COUNT):
-        return jsonify(error="Unknown color"), 400
-    for number in config:
-        config[number]["color"] = color
-        send_button(number)
-    return saved()
-
-
-if __name__ == "__main__":
-    threading.Thread(target=serial_loop, daemon=True).start()
-    threading.Timer(1, webbrowser.open, [URL]).start()
-    app.run(host="127.0.0.1", port=5000)
+load();
