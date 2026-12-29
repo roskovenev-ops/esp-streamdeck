@@ -184,3 +184,4 @@ Keep the command window open while you use the deck.
 ## AI use
 
 I used Claude to plan the project, explain the logic, draft this README and its wiring diagram, write part of the Python program and web script and help debug, write and fix firmware code.
+Also used Claude to add the new features to the project.
